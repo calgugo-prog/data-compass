@@ -219,26 +219,39 @@ function sGo(i){const r=SRES[i];if(!r)return;S.recent=[r.t,...S.recent.filter(x=
  if(location.hash==="#"+g.r)render();else location.hash="#"+g.r;
 }
 
-/* ---- ilustración de etapas: de datos crudos a decisión ---- */
-function stageArt(sel){
- const on=k=>sel===k?" on":"";
- const raw=[[40,70],[78,40],[60,112],[104,88],[30,128],[92,132],[120,52],[50,92],[112,118],[84,70]];
- const pts=[[214,128],[230,116],[246,112],[262,98],[278,92],[294,80],[310,74],[326,62]];
- return `<svg class="duck" viewBox="0 0 520 190" role="img" aria-label="Las tres etapas: antes, durante y después del análisis">
- <g class="hit${on("antes")}" data-act="stage" data-v="antes"><rect class="bgr" x="6" y="6" width="160" height="178" rx="22"/><rect x="18" y="22" width="136" height="128" rx="14" fill="var(--card)" stroke="var(--line)"/>
-  ${raw.map(([x,y],i)=>`<circle cx="${x+4}" cy="${y+6}" r="${i%3?5:7}" fill="${["#22D3EE","#5B82FF","#2CE0B2","#FF8A3D"][i%4]}" opacity=".9"/>`).join("")}
-  <text x="86" y="174" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" font-family="Inter Tight,Inter,sans-serif">¿?</text></g>
- <g class="hit${on("durante")}" data-act="stage" data-v="durante"><rect class="bgr" x="180" y="6" width="160" height="178" rx="22"/><rect x="192" y="22" width="136" height="128" rx="14" fill="var(--card)" stroke="var(--line)"/>
-  <path d="M204 140H318M204 140V34" stroke="var(--mute)" stroke-width="2"/>
-  ${pts.map(([x,y],i)=>`<circle cx="${x-4}" cy="${y+(i%2?8:-6)}" r="5" fill="#5B82FF"/>`).join("")}
-  <path d="M206 132L322 60" stroke="var(--ink)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>
-  <text x="260" y="174" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" font-family="Inter Tight,Inter,sans-serif">f(x)</text></g>
- <g class="hit${on("despues")}" data-act="stage" data-v="despues"><rect class="bgr" x="354" y="6" width="160" height="178" rx="22"/><rect x="366" y="22" width="136" height="128" rx="14" fill="var(--card)" stroke="var(--line)"/>
-  <rect x="380" y="98" width="20" height="42" rx="5" fill="var(--surf2)"/><rect x="408" y="84" width="20" height="56" rx="5" fill="var(--surf2)"/><rect x="436" y="70" width="20" height="70" rx="5" fill="var(--surf2)"/><rect x="464" y="44" width="20" height="96" rx="5" fill="#2CE0B2"/>
-  <path d="M466 34l8-8 8 8" stroke="#1D4ED8" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <text x="434" y="174" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" font-family="Inter Tight,Inter,sans-serif">✓</text></g>
- </svg>`;
-}
+/* ---- gráfica 3D en tres etapas (como el pato de Research Compass) ---- */
+let artN=0;
+function stageArt(sel,interactive=true){
+ const i="da"+(++artN);
+ const reg=[["antes",0,135],["durante",135,95],["despues",230,170]];
+ const bars=[[38,64,"c"],[106,104,"m"],[174,86,"c"],[242,140,"b"],[310,182,"b"]];
+ const BW=54,BASE=258,D=16;
+ const g={c:["#A5F1FB","#22D3EE","#0E9DB8"],m:["#B6F7DE","#2CE0B2","#14A57E"],b:["#9DB5FF","#4F7BFF","#1F3FCC"]};
+ const bar=(x,h,k,mode)=>{const y=BASE-h;
+  if(mode==="sk")return `<path d="M${x} ${BASE}V${y}h${BW}V${BASE}M${x} ${y}l${D} ${-D*.6}h${BW}l${-D} ${D*.6}M${x+BW} ${y}l${D} ${-D*.6}V${BASE-D*.6}l${-D} ${D*.6}" fill="none" stroke="var(--mute)" stroke-width="2.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(mode==="wip")return `<g stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.5"><rect x="${x}" y="${y}" width="${BW}" height="${h}" fill="light-dark(#E3EBFF,#14234a)"/><rect x="${x}" y="${y}" width="${BW}" height="${h}" fill="url(#${i}p)" stroke="none"/><path d="M${x} ${y}l${D} ${-D*.6}h${BW}l${-D} ${D*.6}z" fill="light-dark(#F1F5FF,#1b2b55)"/><path d="M${x+BW} ${y}l${D} ${-D*.6}V${BASE-D*.6}l${-D} ${D*.6}z" fill="light-dark(#CAD7FF,#0f1c3d)"/></g>`;
+  const c=g[k];return `<path d="M${x+BW} ${y}l${D} ${-D*.6}V${BASE-D*.6}l${-D} ${D*.6}z" fill="${c[2]}"/><rect x="${x}" y="${y}" width="${BW}" height="${h}" rx="3" fill="url(#${i}${k})"/><path d="M${x} ${y}l${D} ${-D*.6}h${BW}l${-D} ${D*.6}z" fill="${c[0]}"/><rect x="${x+8}" y="${y+10}" width="9" height="${Math.max(10,h-28)}" rx="4.5" fill="#fff" opacity=".35"/>`};
+ const pts=bars.map(([x,h])=>[x+BW/2+D/2,BASE-h-D*.6-22]);
+ const line=pts.map((p,k)=>(k?"L":"M")+p[0]+" "+p[1]).join("");
+ const sub=(f)=>reg.map(r=>`<g clip-path="url(#${i}${r[0]})">${f(r[0])}</g>`).join("");
+ return `<svg class="duck" viewBox="0 18 400 286" role="${interactive?"group":"img"}" aria-label="${"Gráfica de datos en tres etapas: boceto, en construcción y terminada"}">
+<defs>
+ ${Object.entries(g).map(([k,c])=>`<linearGradient id="${i}${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".45" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>`).join("")}
+ <radialGradient id="${i}s" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${i}base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="light-dark(#F4F6FB,#2a3350)"/><stop offset="1" stop-color="light-dark(#CBD3E6,#121a30)"/></linearGradient>
+ <filter id="${i}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+ <pattern id="${i}p" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V9" stroke="#4F7BFF" stroke-width="1.2" opacity=".45"/></pattern>
+ <marker id="${i}ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#14A57E"/></marker>
+ ${reg.map(r=>`<clipPath id="${i}${r[0]}"><rect x="${r[1]}" y="0" width="${r[2]}" height="320"/></clipPath>`).join("")}
+</defs>
+${reg.map(r=>`<g class="${sel===r[0]?"on":""}"><rect class="bgr" x="${r[1]+3}" y="22" width="${r[2]-6}" height="278" rx="22"/></g>`).join("")}
+<ellipse cx="206" cy="284" rx="184" ry="12" fill="url(#${i}s)"/>
+${sub(m=>m==="antes"?`<path d="M22 ${BASE}h360l18 -10H40z M22 ${BASE}v12h360v-12" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 6"/>${bars.map(b=>bar(b[0],b[1],b[2],"sk")).join("")}<path d="${line}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 6"/>`
+ :m==="durante"?`<path d="M22 ${BASE}h360l18 -10H40z" fill="light-dark(#EEF2FA,#1b2440)" stroke="var(--ink)" stroke-opacity=".4"/><rect x="22" y="${BASE}" width="360" height="12" fill="light-dark(#DDE3F0,#141b33)" stroke="var(--ink)" stroke-opacity=".4"/>${bars.map(b=>bar(b[0],b[1],b[2],"wip")).join("")}<path d="${line}" fill="none" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 5"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.5"/>`).join("")}`
+ :`<path d="M22 ${BASE}h360l18 -10H40z" fill="light-dark(#FFFFFF,#2f3a5c)"/><rect x="22" y="${BASE}" width="360" height="12" rx="3" fill="url(#${i}base)"/>${bars.map(b=>bar(b[0],b[1],b[2],"fin")).join("")}<path d="${line}" fill="none" stroke="#14A57E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${i}ar)"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6.5" fill="#fff" stroke="#14A57E" stroke-width="3"/>`).join("")}<ellipse cx="300" cy="70" rx="40" ry="10" transform="rotate(-20 300 70)" fill="#fff" opacity=".5" filter="url(#${i}f)"/>`)}
+<path d="M135,40 V290 M230,40 V290" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 6"/>
+${interactive?reg.map(r=>`<rect class="hit" data-act="stage" data-v="${r[0]}" x="${r[1]}" y="18" width="${r[2]}" height="286" fill="transparent"><title>${esc(DC.STAGES[r[0]].n)}</title></rect>`).join(""):""}
+</svg>`}
 
 /* ---- carruseles con flechas ---- */
 function cars(root){if(!root)return;root.querySelectorAll(".qas,.hs,.seg,.emx").forEach(el=>{if(el.parentElement&&el.parentElement.classList.contains("carw"))return;
@@ -290,7 +303,7 @@ function authorStrip(){return `<section class="ofstrip">${authorPic(52)}<div sty
 
 function onboarding(){
  if(SHEET||$("#onbs"))return;
- openSheet(`<div id="onbs" class="stack l"><div class="row sp nw" style="align-items:flex-start"><div class="row nw" style="gap:14px">${logo(56)}<div><h2>Data Compass</h2><p class="muted small">Tu brújula para analizar datos sin engañarte.</p></div></div><button class="ib" data-act="onbskip" aria-label="Cerrar">${ic("x",20)}</button></div>
+ openSheet(`<div id="onbs" class="stack l"><div style="max-width:360px;margin:-6px auto -10px;width:100%">${stageArt("",false)}</div><div class="row sp nw" style="align-items:flex-start"><div class="row nw" style="gap:14px">${logo(56)}<div><h2>Data Compass</h2><p class="muted small">Tu brújula para analizar datos sin engañarte.</p></div></div><button class="ib" data-act="onbskip" aria-label="Cerrar">${ic("x",20)}</button></div>
  <ul class="kchk">${["Te dice qué análisis hacer según tu objetivo y tus datos","Te guía en 8 fases con plantillas listas para descargar","Te ayuda a pedir un análisis bien planteado","Te cuida de "+DC.B.length+" sesgos y trampas comunes"].map(t=>`<li>${ic("check",18)}<span>${esc(t)}</span></li>`).join("")}</ul>
  <label>¿Cómo te llamas? <span class="hint">Opcional. Solo para saludarte.</span><input id="ob-name" maxlength="40" autocomplete="given-name" value="${esc(S.name)}"></label>
  <div class="stack" style="gap:8px"><b>¿Qué te trae hoy?</b>${pathPicker()}</div>
@@ -303,7 +316,7 @@ VIEWS.analizar=function(){
  const q=(n,t,key,obj,cols)=>`<fieldset class="stack"><legend class="lg"><span class="num">${n}</span>${esc(t)}</legend><div class="needs" ${cols?`style="grid-template-columns:repeat(auto-fill,minmax(min(${cols}px,100%),1fr))"`:""}>${Object.entries(obj).map(([k,o])=>`<button class="need" style="min-height:0" aria-pressed="${w[key]===k}" data-act="wz" data-k="${key}" data-v="${k}">${o.ic?`<span class="ni">${ic(o.ic,22)}</span>`:""}<b>${esc(o.n)}</b><span class="small muted">${esc(o.s)}</span></button>`).join("")}</div></fieldset>`;
  const rec=recommend();
  return `${head("analizar","Iniciar un análisis","Toca la etapa en la que estás y responde 3 preguntas. Te recomendamos métodos, pasos y sesgos a vigilar.")}
- <section class="stack">${stageArt(st)}<div class="stg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(DC.STAGES).map(([k,o])=>`<button data-act="stage" data-v="${k}" aria-pressed="${st===k}"><b>${esc(o.n)}</b><span>${esc(o.s)}</span></button>`).join("")}</div>
+ <section class="stack">${stageArt(st)}<div class="stg">${Object.entries(DC.STAGES).map(([k,o])=>`<button data-act="stage" data-v="${k}" aria-pressed="${st===k}"><b>${esc(o.n)}</b><span>${esc(o.s)}</span></button>`).join("")}</div>
  ${st?`<p class="muted" style="text-align:center;max-width:60ch;margin:4px auto 0">${esc(DC.STAGES[st].d)}</p>`:""}</section>
  ${st?`<section class="card stack l">${q(1,"¿Qué quieres lograr?","goal",DC.GOALS,230)}${w.goal?q(2,"¿Qué datos tienes?","data",DC.DATA,200):""}${w.goal&&w.data?q(3,"¿Cuánto tiempo y profundidad?","depth",DC.DEPTH,200):""}</section>`:""}
  ${rec?wzResult(rec):""}`;
