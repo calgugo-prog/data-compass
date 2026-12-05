@@ -222,35 +222,39 @@ function sGo(i){const r=SRES[i];if(!r)return;S.recent=[r.t,...S.recent.filter(x=
 /* ---- gráfica 3D en tres etapas (como el pato de Research Compass) ---- */
 let artN=0;
 function stageArt(sel,interactive=true){
- const i="da"+(++artN);
- const reg=[["antes",0,135],["durante",135,95],["despues",230,170]];
- const bars=[[38,64,"c"],[106,104,"m"],[174,86,"c"],[242,140,"b"],[310,182,"b"]];
- const BW=54,BASE=258,D=16;
- const g={c:["#A5F1FB","#22D3EE","#0E9DB8"],m:["#B6F7DE","#2CE0B2","#14A57E"],b:["#9DB5FF","#4F7BFF","#1F3FCC"]};
- const bar=(x,h,k,mode)=>{const y=BASE-h;
-  if(mode==="sk")return `<path d="M${x} ${BASE}V${y}h${BW}V${BASE}M${x} ${y}l${D} ${-D*.6}h${BW}l${-D} ${D*.6}M${x+BW} ${y}l${D} ${-D*.6}V${BASE-D*.6}l${-D} ${D*.6}" fill="none" stroke="var(--mute)" stroke-width="2.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round"/>`;
-  if(mode==="wip")return `<g stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.5"><rect x="${x}" y="${y}" width="${BW}" height="${h}" fill="light-dark(#E3EBFF,#14234a)"/><rect x="${x}" y="${y}" width="${BW}" height="${h}" fill="url(#${i}p)" stroke="none"/><path d="M${x} ${y}l${D} ${-D*.6}h${BW}l${-D} ${D*.6}z" fill="light-dark(#F1F5FF,#1b2b55)"/><path d="M${x+BW} ${y}l${D} ${-D*.6}V${BASE-D*.6}l${-D} ${D*.6}z" fill="light-dark(#CAD7FF,#0f1c3d)"/></g>`;
-  const c=g[k];return `<path d="M${x+BW} ${y}l${D} ${-D*.6}V${BASE-D*.6}l${-D} ${D*.6}z" fill="${c[2]}"/><rect x="${x}" y="${y}" width="${BW}" height="${h}" rx="3" fill="url(#${i}${k})"/><path d="M${x} ${y}l${D} ${-D*.6}h${BW}l${-D} ${D*.6}z" fill="${c[0]}"/><rect x="${x+8}" y="${y+10}" width="9" height="${Math.max(10,h-28)}" rx="4.5" fill="#fff" opacity=".35"/>`};
- const pts=bars.map(([x,h])=>[x+BW/2+D/2,BASE-h-D*.6-22]);
- const line=pts.map((p,k)=>(k?"L":"M")+p[0]+" "+p[1]).join("");
- const sub=(f)=>reg.map(r=>`<g clip-path="url(#${i}${r[0]})">${f(r[0])}</g>`).join("");
- return `<svg class="duck" viewBox="0 18 400 286" role="${interactive?"group":"img"}" aria-label="${"Gráfica de datos en tres etapas: boceto, en construcción y terminada"}">
+ const i="da"+(++artN),BASE=246,BW=28,D=12,X0=60,STEP=40;
+ const H=[66,90,80,116,104,140,128,170];
+ const g={antes:["#A5F1FB","#22D3EE","#0E9DB8"],durante:["#B6F7DE","#2CE0B2","#14A57E"],despues:["#9DB5FF","#4F7BFF","#1F3FCC"]};
+ const K=DC.KIT.map((k,j)=>{const p=k.ck.length?k.ck.filter((_,q)=>S.ck[k.id+"_"+q]).length/k.ck.length:0;return{k,j,p,x:X0+j*STEP,h:H[j]}});
+ const cur=(K.find(o=>o.p<1)||K[K.length-1]).j;const tot=K.reduce((a,o)=>a+o.p,0)/K.length;
+ const stx={antes:[0,2],durante:[3,5],despues:[6,7]};
+ const top=(x,y,w)=>`M${x} ${y}l${D} ${-D*.6}h${w}l${-D} ${D*.6}z`,side=(x,y,w,b)=>`M${x+w} ${y}l${D} ${-D*.6}V${b-D*.6}l${-D} ${D*.6}z`;
+ const bar=o=>{const c=g[o.k.st],y=BASE-o.h,ys=BASE-o.h*o.p,dim=sel&&sel!==o.k.st;
+  let h=`<g${interactive?` class="hit" data-act="artk" data-v="${o.k.id}"`:""} opacity="${dim?.32:1}"><title>${esc((o.j+1)+". "+o.k.n+" · "+Math.round(o.p*100)+" %")}</title>`;
+  h+=`<path d="${side(o.x,y,BW,BASE)}" fill="${c[1]}" fill-opacity=".14" stroke="${c[2]}" stroke-opacity=".45" stroke-dasharray="4 4"/><rect x="${o.x}" y="${y}" width="${BW}" height="${o.h}" fill="${c[1]}" fill-opacity=".1" stroke="${c[2]}" stroke-opacity=".5" stroke-dasharray="4 4"/><path d="${top(o.x,y,BW)}" fill="${c[0]}" fill-opacity=".35" stroke="${c[2]}" stroke-opacity=".5" stroke-dasharray="4 4"/>`;
+  if(o.p>0)h+=`<path d="${side(o.x,ys,BW,BASE)}" fill="${c[2]}"/><rect x="${o.x}" y="${ys}" width="${BW}" height="${BASE-ys}" fill="url(#${i}${o.k.st})"/><path d="${top(o.x,ys,BW)}" fill="${c[0]}"/><rect x="${o.x+5}" y="${ys+6}" width="6" height="${Math.max(4,BASE-ys-14)}" rx="3" fill="#fff" opacity=".35"/>`;
+  h+=`<text x="${o.x+BW/2}" y="${BASE+24}" text-anchor="middle" font-size="12" font-weight="800" fill="${o.j===cur?c[2]:"var(--mute)"}">${o.j+1}</text></g>`;return h};
+ const pts=K.map(o=>[o.x+BW/2+D/2,BASE-o.h-D*.6-14]);const line=pts.map((q,k)=>(k?"L":"M")+q[0]+" "+q[1]).join("");
+ const cp=pts[cur];const last=pts[7];
+ const dots=[[22,58],[34,76],[18,92],[46,52],[40,104],[60,70],[28,120],[70,96],[54,128],[84,60],[16,140],[76,124]];
+ return `<svg class="duck" viewBox="0 6 420 300" role="${interactive?"group":"img"}" aria-label="${esc("Ruta de un análisis en 8 fases: de datos crudos a la decisión. Avance "+Math.round(tot*100)+" %")}">
 <defs>
  ${Object.entries(g).map(([k,c])=>`<linearGradient id="${i}${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".45" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>`).join("")}
- <radialGradient id="${i}s" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <radialGradient id="${i}s" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
  <linearGradient id="${i}base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="light-dark(#F4F6FB,#2a3350)"/><stop offset="1" stop-color="light-dark(#CBD3E6,#121a30)"/></linearGradient>
- <filter id="${i}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
- <pattern id="${i}p" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V9" stroke="#4F7BFF" stroke-width="1.2" opacity=".45"/></pattern>
- <marker id="${i}ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#14A57E"/></marker>
- ${reg.map(r=>`<clipPath id="${i}${r[0]}"><rect x="${r[1]}" y="0" width="${r[2]}" height="320"/></clipPath>`).join("")}
+ <radialGradient id="${i}glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD166" stop-opacity=".9"/><stop offset="1" stop-color="#FFD166" stop-opacity="0"/></radialGradient>
 </defs>
-${reg.map(r=>`<g class="${sel===r[0]?"on":""}"><rect class="bgr" x="${r[1]+3}" y="22" width="${r[2]-6}" height="278" rx="22"/></g>`).join("")}
-<ellipse cx="206" cy="284" rx="184" ry="12" fill="url(#${i}s)"/>
-${sub(m=>m==="antes"?`<path d="M22 ${BASE}h360l18 -10H40z M22 ${BASE}v12h360v-12" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 6"/>${bars.map(b=>bar(b[0],b[1],b[2],"sk")).join("")}<path d="${line}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 6"/>`
- :m==="durante"?`<path d="M22 ${BASE}h360l18 -10H40z" fill="light-dark(#EEF2FA,#1b2440)" stroke="var(--ink)" stroke-opacity=".4"/><rect x="22" y="${BASE}" width="360" height="12" fill="light-dark(#DDE3F0,#141b33)" stroke="var(--ink)" stroke-opacity=".4"/>${bars.map(b=>bar(b[0],b[1],b[2],"wip")).join("")}<path d="${line}" fill="none" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 5"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.5"/>`).join("")}`
- :`<path d="M22 ${BASE}h360l18 -10H40z" fill="light-dark(#FFFFFF,#2f3a5c)"/><rect x="22" y="${BASE}" width="360" height="12" rx="3" fill="url(#${i}base)"/>${bars.map(b=>bar(b[0],b[1],b[2],"fin")).join("")}<path d="${line}" fill="none" stroke="#14A57E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${i}ar)"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6.5" fill="#fff" stroke="#14A57E" stroke-width="3"/>`).join("")}<ellipse cx="300" cy="70" rx="40" ry="10" transform="rotate(-20 300 70)" fill="#fff" opacity=".5" filter="url(#${i}f)"/>`)}
-<path d="M135,40 V290 M230,40 V290" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 6"/>
-${interactive?reg.map(r=>`<rect class="hit" data-act="stage" data-v="${r[0]}" x="${r[1]}" y="18" width="${r[2]}" height="286" fill="transparent"><title>${esc(DC.STAGES[r[0]].n)}</title></rect>`).join(""):""}
+${sel&&stx[sel]?`<rect x="${X0+stx[sel][0]*STEP-10}" y="40" width="${(stx[sel][1]-stx[sel][0])*STEP+BW+D+20}" height="${BASE-12}" rx="18" fill="var(--surf)"/>`:""}
+<ellipse cx="214" cy="${BASE+44}" rx="196" ry="11" fill="url(#${i}s)"/>
+<path d="M26 ${BASE}h370l16 -9.6H42z" fill="light-dark(#FFFFFF,#2f3a5c)"/><rect x="26" y="${BASE}" width="370" height="11" rx="3" fill="url(#${i}base)"/>
+${dots.map(([dx,dy],k)=>`<circle cx="${dx}" cy="${dy}" r="${k%3?3:4}" fill="${["#22D3EE","#2CE0B2","#4F7BFF"][k%3]}" opacity="${.35+.05*(k%4)}"/>`).join("")}
+<path d="M62 116Q72 150 ${X0+8} ${BASE-H[0]-20}" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round"/>
+${K.map(bar).join("")}
+<path d="${line}" fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+${pts.map((q,k)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${k===cur?0:3.2}" fill="var(--bg)" stroke="var(--ink)" stroke-opacity=".6" stroke-width="1.6"/>`).join("")}
+<circle cx="${cp[0]}" cy="${cp[1]}" r="16" fill="url(#${i}glow)"/><circle cx="${cp[0]}" cy="${cp[1]}" r="6.5" fill="#FFD166" stroke="#B7791F" stroke-width="2"/>
+<g transform="translate(${last[0]+6} ${last[1]-34})"><circle cx="12" cy="12" r="18" fill="url(#${i}glow)"/><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#FFD166" stroke="#B7791F" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 21h6" stroke="#B7791F" stroke-width="2" stroke-linecap="round"/></g>
+${["antes","durante","despues"].map(st=>{const [a0,a1]=stx[st];const xa=X0+a0*STEP,xb=X0+a1*STEP+BW;return `<g${interactive?` class="hit" data-act="stage" data-v="${st}"`:""}><title>${esc(DC.STAGES[st].n)}</title><path d="M${xa} ${BASE+34}v5h${xb-xa}v-5" fill="none" stroke="${g[st][2]}" stroke-width="2" stroke-linecap="round"/><text x="${(xa+xb)/2}" y="${BASE+54}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${sel===st?g[st][2]:"var(--mute)"}">${esc(DC.STAGES[st].n)}</text><rect x="${xa-6}" y="${BASE+28}" width="${xb-xa+12}" height="32" fill="transparent"/></g>`}).join("")}
 </svg>`}
 
 /* ---- carruseles con flechas ---- */
@@ -368,7 +372,7 @@ VIEWS.ruta=function(){
  const done=k=>k.ck.filter((_,i)=>S.ck[k.id+"_"+i]).length;
  const tot=DC.KIT.reduce((a,k)=>a+k.ck.length,0),dn=DC.KIT.reduce((a,k)=>a+done(k),0);
  const op=S.sub.kopen||"";
- return `${head("ruta","La ruta de un análisis","Ocho fases, de la pregunta a la decisión. Cada una trae su lista de verificación, errores comunes y una plantilla para descargar.")}
+ return `${head("ruta","La ruta de un análisis","Ocho fases, de la pregunta a la decisión. Cada una trae su lista de verificación, errores comunes y una plantilla para descargar.")}<div style="max-width:560px;width:100%">${stageArt("")}</div>
  <section class="card stack"><div class="row sp"><b>Tu avance</b><span class="small muted">${dn} de ${tot}</span></div><div class="bar"><i style="width:${Math.round(dn/tot*100)}%"></i></div>
  <div class="tl" aria-hidden="true">${Object.entries(DC.STAGES).map(([k,o])=>`<span style="flex:${DC.KIT.filter(x=>x.st===k).length};background:${STCOL[k]};${k==="despues"?"color:#fff":""}">${esc(o.n)}</span>`).join("")}</div>
  <div class="row"><button class="btn sm" data-act="kdlall">${ic("dl",16)} Todas las plantillas (.md)</button><button class="btn sm" data-act="ckreset">Reiniciar listas</button></div></section>
@@ -857,6 +861,7 @@ document.addEventListener("click",e=>{
  case "sgo":sGo(+v);break;
  case "path":S.path=v;S.onb=1;save();if($("#onbs")){closeSheet(true);location.hash=v==="need"?"#solicitar":"#analizar";render()}else keepScroll(render);break;
  case "onbskip":S.onb=1;save();closeSheet();break;
+ case "artk":S.sub.kopen=v;save();if(route()!=="ruta")location.hash="#ruta";else render();break;
  case "stage":S.wz.stage=v;save();if(route()!=="analizar")location.hash="#analizar";else keepScroll(render);break;
  case "wz":S.wz[t.dataset.k]=v;if(t.dataset.k==="goal"){}save();keepScroll(render);if(recommend()&&t.dataset.k==="depth"){const r=$("#wzres");if(r)r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}break;
  case "wzreset":S.wz={stage:"",goal:"",data:"",depth:""};save();render();break;
