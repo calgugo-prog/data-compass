@@ -144,7 +144,7 @@ function shell(r){
  const ini=esc((S.name||"").trim().slice(0,1).toUpperCase()||"·");
  $("#top").innerHTML=`<a class="brand" href="#inicio" aria-label="Data Compass: back to home">${logo(32)}<span>Data Compass</span></a>
  <button class="ib" data-act="search" aria-label="Search">${ic("search",20)}</button>
- <div class="lang" role="group" aria-label="Language"><button data-act="lang" data-v="es" aria-pressed="${LANG==="es"}" lang="es">ES</button><button data-act="lang" data-v="en" aria-pressed="${LANG==="en"}" lang="en">EN</button></div>
+ <div class="lang" role="group" aria-label="Language"><span class="lgl" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><button data-act="lang" data-v="es" aria-pressed="${LANG==="es"}" lang="es" aria-label="Español"><span class="ls">ES</span><span class="lf">Español</span></button><button data-act="lang" data-v="en" aria-pressed="${LANG==="en"}" lang="en" aria-label="English"><span class="ls">EN</span><span class="lf">English</span></button></div>
  <a class="av" href="#ajustes" aria-label="Profile and settings">${ini}</a>`;
  const cur=TABOF[r]||"";
  $("#nav").innerHTML=TABS.map(([k,i,n])=>`<a class="tab" href="#${k}"${cur===k?' aria-current="page"':""}>${ic(i)}<span>${esc(n)}</span></a>`).join("")+`<a class="tab navcred" href="#acerca">${authorPic(28)}<span class="small">Made by <b>${esc(author())}</b></span></a>`;

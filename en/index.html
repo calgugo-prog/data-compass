@@ -499,7 +499,11 @@ details.edu>summary>span:first-child{width:36px;height:36px;border-radius:12px;b
 .kv2{display:grid;grid-template-columns:minmax(100px,170px) minmax(0,1fr);gap:10px 16px;margin:0;font-size:15px}.kv2 dt{font-weight:600}.kv2 dd{margin:0}
 @media(max-width:520px){.kv2{grid-template-columns:minmax(0,1fr);gap:2px}.kv2 dd{margin-bottom:10px}}
 .cw-emx .carb{top:60px}
-@media(max-width:380px){.lang button{min-width:32px;font-size:13px}}
+@media(max-width:380px){.lang button{min-width:32px;font-size:13px}.lang .lgl{width:22px}}
+/* selector de idioma: globo + nombre nativo (sin banderas) */
+.lang{align-items:center}.lang .lgl{display:grid;place-items:center;width:28px;color:var(--mute);flex:none}
+.lang .lf{display:none}
+@media(min-width:760px){.lang .ls{display:none}.lang .lf{display:inline}.lang button{padding:0 12px}}
 
 /* ---- Data Compass ---- */
 .duck .hit:focus-visible{outline:none}
