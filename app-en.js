@@ -976,4 +976,17 @@ function open(){if(document.getElementById("cpa-ov"))return;last=document.active
  document.addEventListener("keydown",key,true);var f=o.querySelector(".cpa-a");if(f)f.focus()}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest('a[href="#apps"],[data-cpa]');if(!t)return;e.preventDefault();e.stopPropagation();open()},true);
 window.addEventListener("hashchange",function(){if(location.hash==="#apps"){history.replaceState(null,"",location.pathname+location.search+"#inicio");open()}});
+
+/* botón fijo en la barra superior */
+var ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.2" fill="#E5484D"/><rect x="13" y="3" width="8" height="8" rx="2.2" fill="#F5C518"/><rect x="3" y="13" width="8" height="8" rx="2.2" fill="#3E7BFA"/><rect x="13" y="13" width="8" height="8" rx="2.2" fill="#22C55E"/></svg>';
+var BCSS=".cpa-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:44px;padding:0 14px 0 12px;border-radius:999px;border:1.5px solid var(--line,rgba(0,0,0,.12));background:var(--surf,rgba(0,0,0,.04));color:var(--ink,#111);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;flex:none;white-space:nowrap}"
++".cpa-btn:hover,.cpa-btn:focus-visible{border-color:currentColor}.cpa-btn svg{flex:none}"
++"@media(max-width:700px){.cpa-btn{padding:0;width:44px}.cpa-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}"
++"@media(max-width:430px){#top{gap:4px!important}#top .brand{flex:none}#top .cpa-btn{width:38px;height:38px;min-width:38px}#top .lang .lgl{display:none}}";
+function ensureBtn(){var top=document.getElementById("top");if(!top||top.querySelector(".cpa-btn"))return;
+ if(!document.getElementById("cpa-bcss")){var st=document.createElement("style");st.id="cpa-bcss";st.textContent=BCSS;document.head.appendChild(st)}
+ var b=document.createElement("button");b.type="button";b.className="cpa-btn";b.setAttribute("data-cpa","1");b.setAttribute("aria-label",T("Apps Compass: ir a las otras apps","Compass apps: go to the other apps"));b.title=T("Apps Compass","Compass apps");b.innerHTML=ICON+"<span>Apps</span>";
+ var s=top.querySelector('[data-act="search"]')||top.querySelector(".lang");if(s)top.insertBefore(b,s);else top.appendChild(b)}
+function watch(){var top=document.getElementById("top");if(!top){setTimeout(watch,200);return}ensureBtn();try{new MutationObserver(ensureBtn).observe(top,{childList:true})}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);else watch();
 })();
