@@ -253,8 +253,8 @@ ${dots.map(([dx,dy],k)=>`<circle cx="${dx}" cy="${dy}" r="${k%3?3:4}" fill="${["
 ${K.map(bar).join("")}
 <path d="${line}" fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
 ${pts.map((q,k)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${k===cur?0:3.2}" fill="var(--bg)" stroke="var(--ink)" stroke-opacity=".6" stroke-width="1.6"/>`).join("")}
-<circle cx="${cp[0]}" cy="${cp[1]}" r="16" fill="url(#${i}glow)"/><circle cx="${cp[0]}" cy="${cp[1]}" r="6.5" fill="#FFD166" stroke="#B7791F" stroke-width="2"/>
-<g transform="translate(${last[0]+6} ${last[1]-34})"><circle cx="12" cy="12" r="18" fill="url(#${i}glow)"/><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#FFD166" stroke="#B7791F" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 21h6" stroke="#B7791F" stroke-width="2" stroke-linecap="round"/></g>
+<circle class="dcpulse" cx="${cp[0]}" cy="${cp[1]}" r="16" fill="url(#${i}glow)"/><circle cx="${cp[0]}" cy="${cp[1]}" r="6.5" fill="#FFD166" stroke="#B7791F" stroke-width="2"/>
+<g transform="translate(${last[0]+6} ${last[1]-34})"><g class="dcbulb"><circle class="dcglow" cx="12" cy="12" r="18" fill="url(#${i}glow)"/><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#FFD166" stroke="#B7791F" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 21h6" stroke="#B7791F" stroke-width="2" stroke-linecap="round"/></g></g>
 ${["antes","durante","despues"].map(st=>{const [a0,a1]=stx[st];const xa=X0+a0*STEP,xb=X0+a1*STEP+BW;return `<g${interactive?` class="hit" data-act="stage" data-v="${st}"`:""}><title>${esc(DC.STAGES[st].n)}</title><path d="M${xa} ${BASE+34}v5h${xb-xa}v-5" fill="none" stroke="${g[st][2]}" stroke-width="2" stroke-linecap="round"/><text x="${(xa+xb)/2}" y="${BASE+54}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${sel===st?g[st][2]:"var(--mute)"}">${esc(DC.STAGES[st].n)}</text><rect x="${xa-6}" y="${BASE+28}" width="${xb-xa+12}" height="32" fill="transparent"/></g>`}).join("")}
 </svg>`}
 
