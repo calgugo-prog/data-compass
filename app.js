@@ -259,9 +259,11 @@ ${["antes","durante","despues"].map(st=>{const [a0,a1]=stx[st];const xa=X0+a0*ST
 </svg>`}
 
 /* ---- carruseles con flechas ---- */
+const CHEV={prev:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>',next:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>'};
+
 function cars(root){if(!root)return;root.querySelectorAll(".qas,.hs,.seg,.emx").forEach(el=>{if(el.parentElement&&el.parentElement.classList.contains("carw"))return;
  const w=document.createElement("div");w.className="carw "+(el.classList.contains("seg")?"cw-seg":el.classList.contains("hs")?"cw-hs":el.classList.contains("emx")?"cw-emx":"cw-qa");el.parentNode.insertBefore(w,el);w.appendChild(el);
- const mk=(d,lab,icn)=>{const b=document.createElement("button");b.type="button";b.className="carb "+d;b.setAttribute("aria-label",lab);b.innerHTML=ic(icn,18);b.hidden=true;b.addEventListener("click",()=>{el.scrollBy({left:(d==="prev"?-1:1)*Math.max(160,el.clientWidth*.75),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});w.appendChild(b);return b};
+ const mk=(d,lab,icn)=>{const b=document.createElement("button");b.type="button";b.className="carb "+d;b.setAttribute("aria-label",lab);b.innerHTML=CHEV[d];b.hidden=true;b.addEventListener("click",()=>{el.scrollBy({left:(d==="prev"?-1:1)*Math.max(160,el.clientWidth*.75),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});w.appendChild(b);return b};
  const p=mk("prev","Ver anteriores","back"),n=mk("next","Ver más","arrow");
  const up=()=>{const max=el.scrollWidth-el.clientWidth;p.hidden=el.scrollLeft<=2;n.hidden=el.scrollLeft>=max-2;w.classList.toggle("fl",!p.hidden);w.classList.toggle("fr",!n.hidden)};
  el.addEventListener("scroll",up,{passive:true});try{const ro=new ResizeObserver(up);ro.observe(el)}catch(e){}
