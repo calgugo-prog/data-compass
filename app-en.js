@@ -278,7 +278,7 @@ function recommend(){
 }
 VIEWS.inicio=function(){
  const rec=recommend(),w=S.wz;
- const qa=[["analizar","compass","New analysis"],["solicitar","send","Request analysis"],["ruta","route","Route and templates"],["sesgos","brain","Biases"],["calc","calc","Calculators"],["perfil","upload","Profile CSV"],["prueba","flask","Which test?"],["graficas","chart","Which chart?"],["interpretar","spark","Interpret"],["apps","grid","Apps Compass"]];
+ const qa=[["analizar","compass","New analysis"],["solicitar","send","Request analysis"],["ruta","route","Route and templates"],["sesgos","brain","Biases"],["calc","calc","Calculators"],["perfil","upload","Profile CSV"],["prueba","flask","Which test?"],["graficas","chart","Which chart?"],["interpretar","spark","Interpret"]];
  const hero=rec?`<section class="g g-${DC.STAGES[w.stage].col==="emer"?"emer":DC.STAGES[w.stage].col} stack">
    <div class="row sp"><span class="tag tagw">${esc(DC.STAGES[w.stage].n)} · ${esc(DC.GOALS[w.goal].n)}</span><span class="tag tagw">${esc(DC.DEPTH[w.depth].n)}</span></div>
    <h2 style="font-size:28px">Your active analysis</h2>
