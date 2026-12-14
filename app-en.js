@@ -15,13 +15,12 @@ function load(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}c
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 
 var CSS=[
-/* botón de perfil: avatar + engrane */
-".av{position:relative;overflow:visible}",
-".av .avp{width:22px;height:22px;display:block}",
+/* botón de perfil: avatar con silueta (patrón universal), o tu inicial si escribiste tu nombre */
+".av{position:relative;overflow:hidden;transition:box-shadow .15s ease}",
+".av .avp{width:100%;height:100%;display:block;color:#000;opacity:.62}",
 ".av .avi{font-size:18px;line-height:1}",
-".av .avg{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}",
-".av .avg svg{width:14px;height:14px;display:block}",
-"@media (hover:hover){.av:hover .avg svg{transform:rotate(60deg);transition:transform .35s ease}}",
+"@media (hover:hover){.av:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}}",
+".av:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}",
 /* tamaño de texto */
 "html[data-fs='115'] #view,html[data-fs='115'] #layer{zoom:1.15}html[data-fs='130'] #view,html[data-fs='130'] #layer{zoom:1.3}html[data-fs='150'] #view,html[data-fs='150'] #layer{zoom:1.5}",
 /* tipografía de alta legibilidad */
@@ -73,7 +72,7 @@ function apply(){var h=document.documentElement;
  var m=document.querySelector('meta[name="theme-color"]');if(m&&P.th!=="auto"){m.setAttribute("content",P.th==="dark"?"#000000":"#ffffff")}}
 
 var IC={
- person:'<svg class="avp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+ person:'<svg class="avp" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="17.5" r="7" fill="currentColor"/><path d="M8.5 44c0-8.4 6-13.5 13.5-13.5S35.5 35.6 35.5 44z" fill="currentColor"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -82,7 +81,7 @@ var IC={
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
 function av(name){var n=String(name||"").trim();var ini=n?n.slice(0,1).toUpperCase():"";
- return (ini?'<span class="avi">'+e(ini)+'</span>':IC.person)+'<span class="avg">'+IC.gear+'</span>'}
+ return (ini?'<span class="avi">'+e(ini)+'</span>':IC.person)}
 
 function section(lang){var en=String(lang||document.documentElement.lang||"es").slice(0,2)==="en";var t=function(a,b){return en?b:a};
  var seg=function(k,opts,cls){return '<div class="ca-seg'+(cls?" "+cls:"")+'" role="group">'+opts.map(function(o){return '<button type="button" data-a11y="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(P[k])===String(o[0]))+'"'+(o[3]?' aria-label="'+e(o[3])+'"':'')+(o[4]?' style="'+o[4]+'"':'')+'>'+(o[2]||"")+e(o[1])+'</button>'}).join("")+'</div>'};
