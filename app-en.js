@@ -15,9 +15,10 @@ function load(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}c
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 
 var CSS=[
-/* botón de perfil: avatar con silueta (patrón universal), o tu inicial si escribiste tu nombre */
-".av{position:relative;overflow:hidden;transition:box-shadow .15s ease}",
-".av .avp{width:100%;height:100%;display:block;color:#000;opacity:.62}",
+/* botón de perfil: avatar plano de dos tonos con los colores de cada app (o tu inicial) */
+".av{position:relative;overflow:hidden;transition:box-shadow .15s ease,transform .15s ease}",
+".av .avp{width:100%;height:100%;display:block}",
+".av.ava{background:transparent!important}",
 ".av .avi{font-size:18px;line-height:1}",
 "@media (hover:hover){.av:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}}",
 ".av:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}",
@@ -72,16 +73,19 @@ function apply(){var h=document.documentElement;
  var m=document.querySelector('meta[name="theme-color"]');if(m&&P.th!=="auto"){m.setAttribute("content",P.th==="dark"?"#000000":"#ffffff")}}
 
 var IC={
- person:'<svg class="avp" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="17.5" r="7" fill="currentColor"/><path d="M8.5 44c0-8.4 6-13.5 13.5-13.5S35.5 35.6 35.5 44z" fill="currentColor"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
 };
+var PAL={Execution:["#174A35","#0B2B1F","#C5F04A","#9ED12E"],Strategy:["#5A1626","#2E0A12","#FF7A6B","#E0483C"],Data:["#1E2C72","#0B1440","#38DDF2","#14B4D0"],Research:["#333333","#161616","#FFC629","#F0A417"]};
+function pal(){var t=document.title||"";for(var k in PAL)if(t.indexOf(k)>-1)return PAL[k];return PAL.Execution}
+function person(){var c=pal();return '<svg class="avp" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="'+c[0]+'"/><path d="M22 0a22 22 0 0 1 0 44z" fill="'+c[1]+'"/><path d="M5 46c0-11 7.6-19.5 17-19.5S39 35 39 46z" fill="'+c[2]+'"/><path d="M22 26.5c9.4 0 17 8.5 17 19.5H22z" fill="'+c[3]+'"/><circle cx="22" cy="16.5" r="8.5" fill="#FFD6BF"/><path d="M22 8a8.5 8.5 0 0 1 0 17z" fill="#F7B39A"/></svg>'}
+function initial(ch){var c=pal();return '<svg class="avp" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="'+c[0]+'"/><path d="M22 0a22 22 0 0 1 0 44z" fill="'+c[1]+'"/><text x="22" y="22" dy=".35em" text-anchor="middle" font-family="Inter Tight,Inter,system-ui,sans-serif" font-weight="700" font-size="19" fill="'+c[2]+'">'+e(ch)+'</text></svg>'}
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
 function av(name){var n=String(name||"").trim();var ini=n?n.slice(0,1).toUpperCase():"";
- return (ini?'<span class="avi">'+e(ini)+'</span>':IC.person)}
+ return ini?initial(ini):person()}
 
 function section(lang){var en=String(lang||document.documentElement.lang||"es").slice(0,2)==="en";var t=function(a,b){return en?b:a};
  var seg=function(k,opts,cls){return '<div class="ca-seg'+(cls?" "+cls:"")+'" role="group">'+opts.map(function(o){return '<button type="button" data-a11y="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(P[k])===String(o[0]))+'"'+(o[3]?' aria-label="'+e(o[3])+'"':'')+(o[4]?' style="'+o[4]+'"':'')+'>'+(o[2]||"")+e(o[1])+'</button>'}).join("")+'</div>'};
