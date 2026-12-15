@@ -191,6 +191,7 @@ const author=()=>DC.AUTHOR.name;
 const okImg=s=>typeof s==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 const authorPic=sz=>okImg(DC.AUTHOR.photo)?`<img src="${DC.AUTHOR.photo}" alt="${esc(author())}" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;flex:none">`:`<span class="av" style="width:${sz}px;height:${sz}px">${esc(author().slice(0,1))}</span>`;
 const liLink=(cls,txt)=>`<a class="${cls}" href="${esc(DC.AUTHOR.url)}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
+const MAIL="meridianom24@gmail.com";const mailLink=(cls,txt,body)=>`<a class="${cls}" href="mailto:${MAIL}?subject=${encodeURIComponent("Data Compass")}${body?"&body="+encodeURIComponent(String(body).slice(0,1500)):""}">${txt}</a>`;
 
 /* ---- logo e íconos ---- */
 const logo=(sz=32)=>`<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0A1440"/><rect x="12" y="36" width="8" height="16" rx="3" fill="#2CE0B2"/><rect x="24" y="28" width="8" height="24" rx="3" fill="#22D3EE"/><rect x="36" y="20" width="8" height="32" rx="3" fill="#5B82FF"/><circle cx="46" cy="18" r="9" fill="none" stroke="#fff" stroke-width="3"/><path d="M42 22l3-6 5-2-3 6z" fill="#fff"/></svg>`;
@@ -638,11 +639,11 @@ async function reqSend(){
   S.sent=[{ts:lead.ts,q:cut(lead.q||lead.dec,120)},...S.sent].slice(0,10);save();render();toast("¡Enviada! Te responderemos en 5 horas hábiles.");
  }catch(e){openFallback()}
 }
-function openFallback(){openSheet(sheetTop("<h2>Envíala por LinkedIn</h2>","Desde esta vista no se pudo enviar directamente.")+`<div class="stack"><p>Copia tu solicitud y pégala en un mensaje a ${esc(author())}.</p><div class="row"><button class="btn pri" data-act="reqcopy">${ic("copy",18)} Copiar solicitud</button>${liLink("btn","Abrir LinkedIn")}</div></div>`,"Enviar solicitud")}
+function openFallback(){openSheet(sheetTop("<h2>Envíala por correo o LinkedIn</h2>","Desde esta vista no se pudo enviar directamente.")+`<div class="stack"><p>Mándala por correo, o cópiala y pégala en un mensaje a ${esc(author())}.</p><div class="row">${mailLink("btn pri","Enviar por correo",reqMd())}<button class="btn" data-act="reqcopy">${ic("copy",18)} Copiar solicitud</button>${liLink("btn","Abrir LinkedIn")}</div></div>`,"Enviar solicitud")}
 
 /* ===== 08 · acerca, ajustes y administración ===== */
 VIEWS.acerca=function(){const A=DC.AUTHOR;return `${head("acerca","Acerca de Data Compass","")}
- <section class="card stack l"><div class="row nw" style="gap:16px">${authorPic(84)}<div class="stack" style="gap:4px"><h2>${esc(A.name)}</h2><p class="muted">${esc(A.role)}</p></div></div><p>${esc(A.bio)}</p><div class="row">${liLink("btn pri","LinkedIn")}<a class="btn" href="${esc(A.portfolio)}" target="_blank" rel="noopener noreferrer">Portafolio</a><a class="btn" href="#pedir">Pedir propuesta</a></div></section>
+ <section class="card stack l"><div class="row nw" style="gap:16px">${authorPic(84)}<div class="stack" style="gap:4px"><h2>${esc(A.name)}</h2><p class="muted">${esc(A.role)}</p></div></div><p>${esc(A.bio)}</p><div class="row">${liLink("btn pri","LinkedIn")}<a class="btn" href="${esc(A.portfolio)}" target="_blank" rel="noopener noreferrer">Portafolio</a><a class="btn" href="#pedir">Pedir propuesta</a>${mailLink("btn",MAIL)}</div></section>
  <section class="soft stack"><h3>Sobre la app</h3><p class="small">Data Compass es hermana de Research Compass: reúne métodos, sesgos, teorías, métricas, plantillas y calculadoras para iniciar, solicitar y comunicar análisis de datos con rigor. Versión ${esc(DC.VERSION)}.</p><p class="small muted">El contenido es una guía práctica y no sustituye la asesoría estadística, legal o financiera para casos específicos.</p></section>
  <section class="card stack"><h3>Más apps de la familia Compass</h3><div class="row"><a class="btn" href="https://calgugo-prog.github.io/research-compass/${LANG==="en"?"en/":""}" target="_blank" rel="noopener noreferrer">Research Compass</a><a class="btn" href="https://calgugo-prog.github.io/${LANG==="en"?"en/":""}" target="_blank" rel="noopener noreferrer">${ic("grid",18)} Ver todas las apps</a></div></section>`};
 VIEWS.ajustes=function(){return `${head("ajustes","Perfil y ajustes","")}

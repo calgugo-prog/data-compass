@@ -191,6 +191,7 @@ const author=()=>DC.AUTHOR.name;
 const okImg=s=>typeof s==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 const authorPic=sz=>okImg(DC.AUTHOR.photo)?`<img src="${DC.AUTHOR.photo}" alt="${esc(author())}" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;flex:none">`:`<span class="av" style="width:${sz}px;height:${sz}px">${esc(author().slice(0,1))}</span>`;
 const liLink=(cls,txt)=>`<a class="${cls}" href="${esc(DC.AUTHOR.url)}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
+const MAIL="meridianom24@gmail.com";const mailLink=(cls,txt,body)=>`<a class="${cls}" href="mailto:${MAIL}?subject=${encodeURIComponent("Data Compass")}${body?"&body="+encodeURIComponent(String(body).slice(0,1500)):""}">${txt}</a>`;
 
 /* ---- logo e íconos ---- */
 const logo=(sz=32)=>`<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0A1440"/><rect x="12" y="36" width="8" height="16" rx="3" fill="#2CE0B2"/><rect x="24" y="28" width="8" height="24" rx="3" fill="#22D3EE"/><rect x="36" y="20" width="8" height="32" rx="3" fill="#5B82FF"/><circle cx="46" cy="18" r="9" fill="none" stroke="#fff" stroke-width="3"/><path d="M42 22l3-6 5-2-3 6z" fill="#fff"/></svg>`;
@@ -638,11 +639,11 @@ async function reqSend(){
   S.sent=[{ts:lead.ts,q:cut(lead.q||lead.dec,120)},...S.sent].slice(0,10);save();render();toast("Sent! We'll reply within 5 business hours.");
  }catch(e){openFallback()}
 }
-function openFallback(){openSheet(sheetTop("<h2>Send it via LinkedIn</h2>","It couldn't be sent directly from this view.")+`<div class="stack"><p>Copy your request and paste it into a message to ${esc(author())}.</p><div class="row"><button class="btn pri" data-act="reqcopy">${ic("copy",18)} Copy request</button>${liLink("btn","Open LinkedIn")}</div></div>`,"Send request")}
+function openFallback(){openSheet(sheetTop("<h2>Send it by email or LinkedIn</h2>","It couldn't be sent directly from this view.")+`<div class="stack"><p>Email it to us, or copy it and paste it into a message to ${esc(author())}.</p><div class="row">${mailLink("btn pri","Send by email",reqMd())}<button class="btn" data-act="reqcopy">${ic("copy",18)} Copy request</button>${liLink("btn","Open LinkedIn")}</div></div>`,"Send request")}
 
 /* ===== 08 · acerca, ajustes y administración ===== */
 VIEWS.acerca=function(){const A=DC.AUTHOR;return `${head("acerca","About Data Compass","")}
- <section class="card stack l"><div class="row nw" style="gap:16px">${authorPic(84)}<div class="stack" style="gap:4px"><h2>${esc(A.name)}</h2><p class="muted">${esc(A.role)}</p></div></div><p>${esc(A.bio)}</p><div class="row">${liLink("btn pri","LinkedIn")}<a class="btn" href="${esc(A.portfolio)}" target="_blank" rel="noopener noreferrer">Portfolio</a><a class="btn" href="#pedir">Request a proposal</a></div></section>
+ <section class="card stack l"><div class="row nw" style="gap:16px">${authorPic(84)}<div class="stack" style="gap:4px"><h2>${esc(A.name)}</h2><p class="muted">${esc(A.role)}</p></div></div><p>${esc(A.bio)}</p><div class="row">${liLink("btn pri","LinkedIn")}<a class="btn" href="${esc(A.portfolio)}" target="_blank" rel="noopener noreferrer">Portfolio</a><a class="btn" href="#pedir">Request a proposal</a>${mailLink("btn",MAIL)}</div></section>
  <section class="soft stack"><h3>About the app</h3><p class="small">Data Compass is Research Compass's sibling: it brings together methods, biases, theories, metrics, templates and calculators to start, request and communicate data analysis rigorously. Version ${esc(DC.VERSION)}.</p><p class="small muted">The content is a practical guide and doesn't replace statistical, legal or financial advice for specific cases.</p></section>
  <section class="card stack"><h3>More apps in the Compass family</h3><div class="row"><a class="btn" href="https://calgugo-prog.github.io/research-compass/${LANG==="en"?"en/":""}" target="_blank" rel="noopener noreferrer">Research Compass</a><a class="btn" href="https://calgugo-prog.github.io/${LANG==="en"?"en/":""}" target="_blank" rel="noopener noreferrer">${ic("grid",18)} See all apps</a></div></section>`};
 VIEWS.ajustes=function(){return `${head("ajustes","Profile and settings","")}

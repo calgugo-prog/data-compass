@@ -30,4 +30,6 @@ Hermana de / Sibling of [Research Compass](https://calgugo-prog.github.io/resear
 
 Creada por / Created by **Carlos Gutiérrez** · Data & UX Research Lead · [LinkedIn](https://www.linkedin.com/in/calgugo/)
 
+**Contacto / Contact:** meridianom24@gmail.com · [Compass by Meridiano 24](https://calgugo-prog.github.io/meridiano24/)
+
 © 2026 Carlos Gutiérrez. Todos los derechos reservados. / All rights reserved.
